@@ -32,6 +32,8 @@ export class Scene {
   constructor(press: (cell: number) => void) {
     this.root.className = "ground";
     this.sheet.className = "sheet";
+    // On a slow line the board is there at once, coarse, until the whole picture has come.
+    this.sheet.style.background = `url("${base}ground-first.webp") 0 0 / 100% 100% no-repeat`;
     const picture = new Image(WIDE, HIGH);
     picture.src = `${base}ground.webp`;
     picture.alt = "";
