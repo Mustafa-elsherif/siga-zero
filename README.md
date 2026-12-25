@@ -12,6 +12,8 @@ This player was told the rules and nothing else. It began at random, played 31,8
 
 ## How good is it?
 
+![Hard endings kept without a mistake. Share of endings on which a wrong move gives something away. Moves by chance keep 49%.](docs/diagrams/results.webp)
+
 | Against | Won | Even | Lost |
 |---|---:|---:|---:|
 | A player that looks four moves ahead | 42 | 3 | 5 |
@@ -38,6 +40,10 @@ They also make an exam that the player never studied for. On boards where a wron
 - **How it learned**, with every number taken from [the file that the measuring wrote](docs/measured.json).
 
 It runs in your browser, in Arabic and English. Nothing is sent anywhere.
+
+## How it works
+
+![How it works. Play: 600 games against itself. Think: A tree search looks ahead where the network points. Learn: From who won, and from where the search looked. Again: 53 times, 31,800 games. Exam: 64 million endings, solved exactly, that it never studied.](docs/diagrams/how-it-works.webp)
 
 ## Run it
 
