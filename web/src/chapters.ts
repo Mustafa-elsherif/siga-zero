@@ -25,14 +25,14 @@ function rise(t: Story, tongue: Tongue): SVGElement {
     { viewBox: `0 0 ${w} ${tall}`, class: "rise", role: "img", "aria-label": t.rise.label(measured.ages) },
     ...levels.flatMap(([who, r], k) => [
       s("path", { class: "level", d: `M${left} ${y(r)}H${w - right}` }),
-      // The names stand where the line has not come yet. Of two levels close together one is named above, one below.
+      // The names stand at the end, where the line has long passed. Of two levels close together one is named above, one below.
       s(
         "text",
         {
-          x: k === 0 ? w - right : left,
+          x: w - right,
           y: y(r) + (k === 1 && y(r) - y(levels[2][1]) < 24 ? 17 : -7),
           class: "who",
-          "text-anchor": (k === 0) === rtl ? "start" : "end",
+          "text-anchor": rtl ? "start" : "end",
         },
         t.rise.plain[who as keyof typeof measured.plain],
       ),
