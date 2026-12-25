@@ -1,0 +1,10 @@
+{"mine": 2, "theirs": 2, "boards": 75900, "won": 0.0394, "even": 0.9589, "lost": 0.0017, "settled_after": 9}
+{"mine": 2, "theirs": 3, "boards": 531300, "won": 0.0000, "even": 0.0513, "lost": 0.9487, "settled_after": 4}
+{"mine": 3, "theirs": 2, "boards": 531300, "won": 0.9984, "even": 0.0016, "lost": 0.0000, "settled_after": 4}
+{"mine": 3, "theirs": 3, "boards": 3542000, "won": 0.1560, "even": 0.8313, "lost": 0.0127, "settled_after": 19}
+{"mine": 2, "theirs": 4, "boards": 2656500, "won": 0.0000, "even": 0.0000, "lost": 1.0000, "settled_after": 0}
+{"mine": 4, "theirs": 2, "boards": 2656500, "won": 1.0000, "even": 0.0000, "lost": 0.0000, "settled_after": 0}
+{"mine": 3, "theirs": 4, "boards": 16824500, "won": 0.0066, "even": 0.1650, "lost": 0.8283, "settled_after": 19}
+{"mine": 4, "theirs": 3, "boards": 16824500, "won": 0.9881, "even": 0.0119, "lost": 0.0000, "settled_after": 19}
+{"mine": 2, "theirs": 5, "boards": 10094700, "won": 0.0000, "even": 0.0000, "lost": 1.0000, "settled_after": 0}
+{"mine": 5, "theirs": 2, "boards": 10094700, "won": 1.0000, "even": 0.0000, "lost": 0.0000, "settled_after": 0}
