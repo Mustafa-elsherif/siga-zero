@@ -26,7 +26,18 @@ Siga has no single book of rules. These follow Lane (1836) where he is clear, an
 
 It goes backwards. After fifty quiet moves the count of stones decides, so what a board is worth depends on how many quiet moves have gone by. Boards at the fiftieth are known. A board with 49 behind it is worth the best of what it leads to at the fiftieth, one with 48 the best at the 49th, and so on. As soon as one step back changes no board at all, no further step ever will, and what is left is the answer for a game that has all fifty moves before it. That happened after 19 steps at most: **whatever can be forced with three stones against three, or four against three, can be forced within 19 moves.**
 
-ENDINGS
+| Yours | Theirs | Boards | Won | Even | Lost |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 2 | 75,900 | 3.9% | 95.9% | 0.2% |
+| 3 | 2 | 531,300 | 99.8% | 0.2% | 0.0% |
+| 2 | 3 | 531,300 | 0.0% | 5.1% | 94.9% |
+| 3 | 3 | 3,542,000 | 15.6% | 83.1% | 1.3% |
+| 4 | 2 | 2,656,500 | 100.0% | 0.0% | 0.0% |
+| 2 | 4 | 2,656,500 | 0.0% | 0.0% | 100.0% |
+| 4 | 3 | 16,824,500 | 98.8% | 1.2% | 0.0% |
+| 3 | 4 | 16,824,500 | 0.7% | 16.5% | 82.8% |
+| 5 | 2 | 10,094,700 | 100.0% | 0.0% | 0.0% |
+| 2 | 5 | 10,094,700 | 0.0% | 0.0% | 100.0% |
 
 Won, even and lost are for whoever is to move, over all boards, also those that no sensible game would reach.
 
