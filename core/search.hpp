@@ -5,6 +5,7 @@
 #include <random>
 
 #include "net.hpp"
+#include "tables.hpp"
 
 namespace siga {
 
@@ -17,6 +18,11 @@ struct Choice {
 class Search {
  public:
   explicit Search(const Net& net, std::uint64_t seed = 1) : net_(net), luck_(seed) {}
+
+  // With tables, boards of few stones are not guessed at. Of what can be done from such a board, only what keeps the
+  // most that can still be had is looked at; how to get there in good time is left to the search. This holds while
+  // enough quiet moves are left for the tables to be true, which is twenty for six stones.
+  void trust(const Tables* t, int stones, int quiet) { tables_ = t, few_ = stones, calm_ = quiet; }
 
   // Start from a board. If it is a child of the last root, what was learned below it is kept.
   void set(const Board& b) {
@@ -44,7 +50,13 @@ class Search {
 
   // Look `many` more times. `noise` mixes chance into the first choice, so that play against oneself is not always the same.
   void think(int many, bool noise = false) {
-    if (nodes_[root_].value > 1) open(root_);
+    const Board& now = nodes_[root_].board;
+    const bool told = known(now, few_);
+    // Below a board that is itself in the tables, only those that have lost a stone since are taken from them.
+    // Otherwise every way that keeps what can be had would seem as good, and nothing would ever be done.
+    below_ = told ? std::popcount(now.mine | now.theirs) - 1 : few_;
+    if (nodes_[root_].many == 0) open(root_, true);
+    if (told) narrow();
     if (noise) stir();
     for (int k = 0; k < many; k++) dive();
   }
@@ -67,6 +79,23 @@ class Search {
 
   std::mt19937_64& luck() { return luck_; }
 
+  // What the tables say of doing `move`, for the player who does it.
+  int promised(const Board& b, int move) const {
+    Board c = b;
+    c.play(move);
+    int v;
+    if (c.over()) {
+      v = c.result();
+    } else if (c.chain >= 0) {
+      std::array<std::uint8_t, MOVES> can;
+      v = -1;
+      for (int n = c.moves(can), k = 0; k < n; k++) v = std::max(v, promised(c, can[k]));
+    } else {
+      v = (*tables_)(c.mine, c.theirs);
+    }
+    return c.who == b.who ? v : -v;
+  }
+
  private:
   struct Edge {
     float share, sum;  // sum of values for the player who chooses here
@@ -84,12 +113,36 @@ class Search {
   std::vector<Node> nodes_;
   std::vector<Edge> edges_;
   int root_ = 0;
+  const Tables* tables_ = nullptr;
+  int few_ = 0, calm_ = 0;
+  int below_ = 0;  // boards below the root with so many stones are taken from the tables
 
-  void open(int n) {
+  bool known(const Board& b, int stones) const {
+    return tables_ && !b.laying() && b.chain < 0 && b.quiet <= calm_ && std::popcount(b.mine | b.theirs) <= stones;
+  }
+
+  void narrow() {
+    Node& r = nodes_[root_];
+    int best = -1;
+    std::vector<int> v;
+    for (int e = r.first; e < r.first + r.many; e++) v.push_back(promised(r.board, edges_[e].move)), best = std::max(best, v.back());
+    int kept = r.first;
+    float sum = 0;
+    for (int e = r.first; e < r.first + r.many; e++)
+      if (v[static_cast<std::size_t>(e - r.first)] == best) sum += edges_[e].share, edges_[kept++] = edges_[e];
+    r.many = kept - r.first;
+    for (int e = r.first; e < kept; e++) edges_[e].share /= sum;
+  }
+
+  void open(int n, bool root = false) {
     const Board b = nodes_[n].board;
     if (b.over()) {
       nodes_[n].value = static_cast<float>(b.result());
       nodes_[n].many = 0;
+      return;
+    }
+    if (!root && known(b, below_)) {
+      nodes_[n].value = static_cast<float>(tables_->operator()(b.mine, b.theirs));
       return;
     }
     float p[MOVES];
