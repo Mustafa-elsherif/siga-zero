@@ -1,0 +1,33 @@
+[project]
+name = "siga-zero"
+version = "0.1.0"
+description = "Plays siga, the Egyptian game of holes in the sand. Learned from nothing but the rules."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Mustafa ElSherif" }]
+dependencies = ["numpy>=2.1"]
+
+[dependency-groups]
+learn = ["torch>=2.6"]
+dev = ["mypy>=1.18", "pytest>=9", "ruff>=0.14", "ziglang>=0.15"]
+ground = ["opencv-python-headless>=4.12"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "RUF", "S", "PTH", "SIM"]
+ignore = ["RUF001", "RUF002", "RUF003", "S101", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+files = ["train"]
+mypy_path = "train"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
