@@ -7,7 +7,7 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   workers: 1,
   reporter: ci ? [["github"], ["list"]] : "list",
-  use: { baseURL: "http://localhost:4190", trace: "retain-on-failure" },
+  use: { baseURL: "http://localhost:4190", trace: "retain-on-failure", navigationTimeout: 30_000 },
   projects: [
     { name: "computer", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" } },

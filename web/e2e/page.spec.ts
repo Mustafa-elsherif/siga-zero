@@ -32,12 +32,12 @@ test.beforeEach(async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && wrong.push(m.text()));
   page.on("requestfailed", (r) => wrong.push(`${r.url()} ${r.failure()?.errorText}`));
   // Nothing may be asked of anyone else.
-  await page.route("**/*", (r) => {
-    const here = new URL(r.request().url());
-    return here.hostname === "localhost" || here.protocol === "blob:" ? r.continue() : r.abort();
+  page.on("request", (r) => {
+    const { hostname, protocol } = new URL(r.url());
+    if (hostname !== "localhost" && protocol !== "blob:" && protocol !== "data:") wrong.push(`asked ${r.url()}`);
   });
-  await page.goto("/?lang=en");
   (page as unknown as { wrong: string[] }).wrong = wrong;
+  await page.goto("/?lang=en");
 });
 test.afterEach(({ page }) => {
   expect((page as unknown as { wrong: string[] }).wrong).toEqual([]);
