@@ -61,7 +61,10 @@ def main() -> None:
     g = np.linalg.inv(ours) @ np.stack([x.ravel(), y.ravel(), np.ones(x.size, np.float32)])
     gx, gy = (g[0] / g[2]).reshape(HIGH, WIDE), (g[1] / g[2]).reshape(HIGH, WIDE)
     luck = np.random.default_rng(5)
-    rough = sum(cv2.resize(luck.normal(size=(int(9 * 2**k), int(10 * 2**k))).astype(np.float32), (WIDE, HIGH), interpolation=cv2.INTER_CUBIC) * 0.13 / 1.6**k for k in range(5))
+    rough = sum(
+        cv2.resize(luck.normal(size=(int(9 * 2**k), int(10 * 2**k))).astype(np.float32), (WIDE, HIGH), interpolation=cv2.INTER_CUBIC) * 0.13 / 1.6**k
+        for k in range(5)
+    )
     far = 3.78 - (np.abs(gx) ** 3.2 + np.abs(gy) ** 3.2) ** (1 / 3.2) + rough
     a = np.clip(far / 0.34, 0, 1)
     a = (a * a * (3 - 2 * a) * cv2.GaussianBlur(near.astype(np.float32), (0, 0), 6))[..., None]

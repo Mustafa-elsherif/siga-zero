@@ -15,7 +15,8 @@ BITS = 1 << np.arange(25, dtype=np.uint32)
 
 def turns() -> tuple[np.ndarray, np.ndarray]:
     """The eight ways to turn or mirror a board. `cells[t][i]` is what stands on cell i after turn t; `moves` likewise."""
-    cells, moves = [], []
+    cells: list[np.ndarray] = []
+    moves: list[list[int]] = []
     grid = np.arange(25).reshape(5, 5)
     ways = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     for t in range(8):
@@ -23,7 +24,7 @@ def turns() -> tuple[np.ndarray, np.ndarray]:
         g = g[:, ::-1] if t > 3 else g
         came = g.ravel()
         # A step of way w on the new board is a step between these two cells of the old one.
-        m = list(came)
+        m = [int(x) for x in came]
         for i in range(25):
             for r, c in ways:
                 rr, cc = i // 5 + r, i % 5 + c
@@ -33,7 +34,7 @@ def turns() -> tuple[np.ndarray, np.ndarray]:
                 else:
                     # Beyond the edge. Any way that is beyond the edge for the old cell will do: none is ever allowed.
                     w = next(k for k, (r2, c2) in enumerate(ways) if not (0 <= came[i] // 5 + r2 < 5 and 0 <= came[i] % 5 + c2 < 5))
-                m.append(25 + 4 * came[i] + w)
+                m.append(25 + 4 * int(came[i]) + w)
         m.append(125)
         cells.append(came)
         moves.append(m)
