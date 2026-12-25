@@ -25,10 +25,10 @@ constexpr int step(int cell, int way, int far = 1) {
   return r < 0 || r >= N || c < 0 || c >= N ? -1 : r * N + c;
 }
 
-struct Tables {
+struct Steps {
   std::array<std::array<std::int8_t, 4>, CELLS> one{}, two{};
   std::array<Bits, CELLS> near{};
-  constexpr Tables() {
+  constexpr Steps() {
     for (int i = 0; i < CELLS; i++)
       for (int w = 0; w < 4; w++) {
         one[i][w] = static_cast<std::int8_t>(step(i, w));
@@ -37,7 +37,7 @@ struct Tables {
       }
   }
 };
-inline constexpr Tables T{};
+inline constexpr Steps T{};
 
 struct Board {
   Bits mine = 0, theirs = 0;  // of the player whose turn it is
