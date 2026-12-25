@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Siga: the game in the sand</title>
+    <meta
+      name="description"
+      content="Play siga, the old Egyptian game of holes in the sand, against a player that learned it alone, from nothing but the rules."
+    />
+    <meta name="theme-color" content="#1b5a9d" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="%BASE_URL%ground.webp" as="image" type="image/webp" />
+  </head>
+  <body>
+    <main id="siga">
+      <noscript><p>The game is worked out in your browser, so it needs JavaScript.</p></noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
