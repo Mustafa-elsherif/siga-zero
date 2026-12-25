@@ -113,6 +113,8 @@ a {
   stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;
+  /* So that they are seen in shade as well as in the sun. */
+  filter: drop-shadow(0 0 5px rgb(255 248 228 / 0.95));
 }
 .ground .open {
   stroke-width: 7;

@@ -54,6 +54,8 @@ const en = {
   levels: ["Beginner", "Fair", "Strong", "Strongest"],
   ends: {
     how: "Press an eye for a stone of yours, again for one of its, again for none. Two each at least, six in all at most.",
+    yours: "You move first.",
+    its: "It moves first.",
     you: "Played perfectly, you win this.",
     it: "Played perfectly, it wins this.",
     even: "Played perfectly, this is even.",
@@ -130,6 +132,8 @@ const ar: Words = {
   levels: ["مبتدئ", "متوسط", "قوي", "الأقوى"],
   ends: {
     how: "اضغط على عين لتضع حجرًا لك، ومرة ثانية ليصير حجرًا له، وثالثة لتخلو. اثنان لكل منكما على الأقل، وستة في المجموع على الأكثر.",
+    yours: "أنت تبدأ.",
+    its: "هو يبدأ.",
     you: "باللعب المثالي تفوز أنت.",
     it: "باللعب المثالي يفوز هو.",
     even: "باللعب المثالي تنتهي بالتعادل.",

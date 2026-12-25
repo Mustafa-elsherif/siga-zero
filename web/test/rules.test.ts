@@ -42,7 +42,14 @@ test("a search never does what is not allowed, and finds a stone that can be tak
   const net = new ArrayBuffer(2 * 79915);
   engine.net(net); // knows nothing at all
   // Theirs at 8 stands beside mine at 7. Going from 14 up to 9 takes it, and the last stone alone has lost.
-  const b: Board = { mine: (1 << 7) | (1 << 14), theirs: (1 << 8) | (1 << 24), laid: 24, chain: -1, quiet: 0, who: 0 };
+  const b: Board = {
+    mine: (1 << 7) | (1 << 14),
+    theirs: (1 << 8) | (1 << 24),
+    laid: 24,
+    chain: -1,
+    quiet: 0,
+    who: 0,
+  };
   engine.start(b, 1);
   engine.think(200);
   const { choices } = engine.choices();

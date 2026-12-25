@@ -257,6 +257,11 @@ function back(): void {
   draw();
 }
 
+/** Bring the board, and what is said of it, into view. Beside the board on a wide screen, that is the top of the wall. */
+function show(): void {
+  (matchMedia("(min-width: 62rem)").matches ? wall : scene.root).scrollIntoView({ block: "start" });
+}
+
 function begin(): void {
   busy?.abort();
   busy = undefined;
@@ -270,7 +275,7 @@ function begin(): void {
   store.set("game", game.save());
   scene.colours(pale());
   draw();
-  scene.root.scrollIntoView({ block: "start" });
+  show();
   if (!game.yours) void reply();
 }
 
@@ -390,7 +395,7 @@ function drawEnding(): void {
   );
   scene.mark({ path: [...(told ?? [])].map(([m, worth]) => ({ from: from(m), to: to(m), worth })) });
   const best = told?.size ? Math.max(...told.values()) : undefined;
-  status.textContent =
+  const outcome =
     best === undefined
       ? told
         ? say.ends.shut
@@ -400,6 +405,7 @@ function drawEnding(): void {
         : best > 0 === you
           ? say.ends.you
           : say.ends.it;
+  status.textContent = `${you ? say.ends.yours : say.ends.its} ${outcome}`;
   count_.textContent = "";
   tools.replaceChildren(
     h(
@@ -435,7 +441,7 @@ async function showEnding(): Promise<void> {
     ending = { yours, its, you: true };
     break;
   }
-  scene.root.scrollIntoView({ block: "start" });
+  show();
   await tell();
 }
 function leaveEnding(): void {

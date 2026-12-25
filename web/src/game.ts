@@ -30,7 +30,12 @@ export class Game {
     let k = this.boards.length - 2;
     while (k >= 0 && this.boards[k].who !== this.you) k--;
     // Two stones are laid at a time, and a stone that takes may take again: those go back together.
-    while (k > 0 && this.boards[k - 1].who === this.you && (laying(this.boards[k - 1]) || this.boards[k].chain >= 0)) k--;
+    while (
+      k > 0 &&
+      this.boards[k - 1].who === this.you &&
+      (laying(this.boards[k - 1]) || this.boards[k].chain >= 0)
+    )
+      k--;
     if (k < 0) return false;
     this.boards.length = k + 1;
     this.done.length = k;

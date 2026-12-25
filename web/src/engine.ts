@@ -11,7 +11,13 @@ let worker: Worker | undefined;
 let id = 0;
 const waiting = new Map<number, { yes: (a: Answer) => void; no: (e: Error) => void }>();
 
-type Question = Ask extends infer A ? (A extends { kind: "stop" } ? never : A extends Ask ? Omit<A, "id"> : never) : never;
+type Question = Ask extends infer A
+  ? A extends { kind: "stop" }
+    ? never
+    : A extends Ask
+      ? Omit<A, "id">
+      : never
+  : never;
 
 function ask(q: Question, stop?: AbortSignal): Promise<Answer> {
   worker ??= start();
