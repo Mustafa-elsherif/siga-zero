@@ -5,6 +5,10 @@ type Age = Measured["ages"][number];
 const last = (m: Measured) => m.ages[m.ages.length - 1];
 const per = (x: number) => Math.round(100 * x);
 const corners = (a: Age) => per(a.first[0] + a.first[4] + a.first[20] + a.first[24]);
+/** The eight eyes that lie beside a corner. */
+const beside = (a: Age) => per([1, 3, 5, 9, 15, 19, 21, 23].reduce((t, i) => t + a.first[i], 0));
+/** The age at which it liked the corners most. */
+const fond = (m: Measured) => m.ages.reduce((a, b) => (corners(b) > corners(a) ? b : a));
 const n = (x: number) => x.toLocaleString("en");
 const boards = (m: Measured) => Math.round(m.endings.reduce((a, e) => a + e.boards, 0) / 1e6);
 const side = (m: Measured, mine: number, theirs: number) =>
@@ -34,9 +38,10 @@ const en = {
       "Where would it lay the very first stone? Larger dots are eyes that it likes more. At first all are the same to it.",
     ],
     age: (g: number) => (g === 0 ? "before any game" : `after ${n(g)} games`),
-    label: (a: Age) => `After ${n(a.games)} games the four corners have ${corners(a)}% of its choice.`,
+    label: (a: Age) =>
+      `After ${n(a.games)} games the four corners have ${corners(a)}% of its choice, and the eight eyes beside them ${beside(a)}%.`,
     after: (m: Measured) => [
-      `It came to love the corners, which have ${corners(last(m))}% of its choice now. A stone in a corner can never be caught between two others.`,
+      `At first it came to love the corners, where a stone can never be caught between two others: after ${n(fond(m).games)} games they had ${corners(fond(m))}% of its choice. Then it changed its mind. Now ${beside(last(m))}% goes to the eight eyes beside the corners.`,
       `It also found that laying second is the better side: in its latest games against itself, whoever laid second won ${per(m.sides.second)}% and whoever laid first ${per(m.sides.first)}%. The one who lays second lays the last two stones, and moves first.`,
     ],
   },
@@ -98,9 +103,10 @@ const ar: Story = {
     title: "ما اكتشفه وحده",
     text: () => ["أين يضع أول حجر؟ كلما كبرت النقطة زاد ميله إلى تلك العين. في البداية كانت كلها عنده سواء."],
     age: (g) => (g === 0 ? "قبل أي لعبة" : `بعد ${n(g)} لعبة`),
-    label: (a) => `بعد ${n(a.games)} لعبة صار للأركان الأربعة ${corners(a)}٪ من اختياره.`,
+    label: (a) =>
+      `بعد ${n(a.games)} لعبة صار للأركان الأربعة ${corners(a)}٪ من اختياره، وللعيون الثماني المجاورة لها ${beside(a)}٪.`,
     after: (m) => [
-      `صار يحب الأركان، ولها الآن ${corners(last(m))}٪ من اختياره. فالحجر في الركن لا يمكن أن يُحصر بين حجرين.`,
+      `أحب الأركان أولًا، فالحجر في الركن لا يمكن أن يُحصر بين حجرين: بعد ${n(fond(m).games)} لعبة كان لها ${corners(fond(m))}٪ من اختياره. ثم غيّر رأيه، فصار ${beside(last(m))}٪ من اختياره للعيون الثماني المجاورة للأركان.`,
       `واكتشف أيضًا أن من يضع ثانيًا أوفر حظًا: في آخر ألعابه ضد نفسه فاز من وضع ثانيًا في ${per(m.sides.second)}٪ منها، ومن وضع أولًا في ${per(m.sides.first)}٪. فالثاني يضع آخر حجرين ثم يتحرك أولًا.`,
     ],
   },
