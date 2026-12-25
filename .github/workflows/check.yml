@@ -1,0 +1,67 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      # The learning needs torch. Its build for ordinary processors is a tenth of the size of the one in the lock.
+      - run: uv sync --locked && uv pip install "torch==2.16.0" --torch-backend cpu
+      - run: uv run --no-sync ruff format --check . && uv run --no-sync ruff check .
+      - run: uv run --no-sync mypy
+      - name: The rules, with every step in memory watched
+        run: |
+          g++ -std=c++20 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror tests/test_board.cpp -o /tmp/board
+          /tmp/board
+      - name: Work out every ending of six stones, and hold them against looking ahead
+        run: |
+          mkdir -p build tables
+          g++ -std=c++20 -O3 -Wall -Wextra -Werror core/solve.cpp -o build/solve -pthread
+          build/solve 6 tables/6.bin | tee /tmp/endings.jsonl
+          head -6 docs/endings.jsonl | cmp - /tmp/endings.jsonl
+          gzip -dc web/public/endings.bin.gz | cmp - tables/6.bin
+          g++ -std=c++20 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror tests/test_tables.cpp -o /tmp/tables
+          /tmp/tables tables/6.bin
+      - name: The network, in the engine and in torch
+        run: |
+          g++ -std=c++20 -O3 -march=native -ffast-math -Wall -Wextra -Wno-psabi core/play.cpp -o build/play -pthread
+          uv run --no-sync pytest -q
+      - name: The engine that the page has is the one that is here
+        run: |
+          PATH="$PWD/.venv/bin:$PATH" core/build-web.sh /tmp/engine.wasm
+          cmp /tmp/engine.wasm web/public/engine.wasm
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - run: npm run e2e
