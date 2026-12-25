@@ -1,5 +1,5 @@
 // The ground: a picture, the stones on it, marks in blue powder, and twenty-five buttons over the eyes.
-import { CELLS, EACH } from "./rules.ts";
+import { CELLS, EACH, count } from "./rules.ts";
 import { HIGH, type Place, WIDE, aside, eye, place, round } from "./place.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -132,8 +132,16 @@ export class Scene {
   }
 
   /** Make the stones stand as given, moving the ones that have to. Gives the time that it takes. */
-  show(sides: [number, number], moved?: [from: number, to: number]): number {
+  show(sides: [number, number], laid: number, moved?: [from: number, to: number]): number {
     let time = 0;
+    // A game that was kept and is opened again has stones that were taken before.
+    if (laid === 2 * EACH && this.stones.length === 0)
+      for (const who of [0, 1] as const)
+        for (let k = count(sides[who]); k < EACH; k++) {
+          const s = this.stone(who);
+          s.at = -1;
+          s.place = aside(who === 0 ? 1 : -1, k - count(sides[who]));
+        }
     if (moved) {
       const s = this.stones.find((x) => x.at === moved[0]);
       if (s) {
@@ -147,11 +155,18 @@ export class Scene {
       const free = own.filter((s) => s.at < 0 || !wants.includes(s.at));
       const need = wants.filter((i) => !own.some((s) => s.at === i));
       for (const i of need) {
-        const s = free.shift() ?? this.stone(who);
+        const s =
+          this.stones.filter((x) => x.who === who).length < EACH ? this.stone(who) : (free.shift() as Stone);
         const fresh = s.at === -2;
         const up = eye(i);
         s.at = i;
         this.send(s, up, fresh ? { ...up, y: up.y - 90, size: up.size * 1.12 } : undefined);
+      }
+      if (laid < 2 * EACH) {
+        // Nothing is taken while stones are laid. These were taken back.
+        for (const s of free) s.body.remove();
+        this.stones = this.stones.filter((s) => !free.includes(s));
+        continue;
       }
       // What is taken goes to the side, after those that lie there already.
       free.sort((a, b) => Number(b.at === -1) - Number(a.at === -1));
