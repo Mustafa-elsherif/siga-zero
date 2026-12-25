@@ -1,0 +1,447 @@
+/* A lime-washed wall with its door-band painted blue, and the sand in front of it. */
+:root {
+  --wall: #eaf0ee;
+  --lime: #fbfdfc;
+  --blue: #1b5a9d;
+  --deep: #123a68;
+  --ink: #1a2836;
+  --soft: #4a5b69;
+  --brick: #a93a22;
+  --sand: #d8b87e;
+  --edge: #b9c7c8;
+  font-family: "Mada Variable", sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--wall);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: Lalezar, sans-serif;
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 0;
+}
+h2 {
+  font-size: 1.9rem;
+  color: var(--deep);
+  text-wrap: balance;
+}
+p,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 0.18em;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* The sand */
+.ground {
+  position: relative;
+  overflow: hidden;
+  background: var(--sand);
+  direction: ltr;
+  height: min(100vw, 62svh);
+  touch-action: manipulation;
+}
+.sheet {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 2000 / 1700;
+}
+.sheet > img,
+.sheet > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sheet > svg {
+  z-index: 3000;
+  pointer-events: none;
+}
+.stone {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background-size: 400% 200%;
+  pointer-events: none;
+}
+.eyes button {
+  position: absolute;
+  z-index: 3001;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.eyes button[aria-disabled="true"] {
+  cursor: default;
+}
+.eyes button:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 0;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.65);
+}
+@media (hover: hover) {
+  .laying .eyes button[aria-disabled="false"]:hover {
+    background: rgb(255 246 220 / 0.38);
+  }
+}
+/* Marks are drawn as with a finger dipped in washing blue. */
+.ground ellipse,
+.ground path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ground .open {
+  stroke-width: 7;
+  stroke-dasharray: 3 19;
+}
+.ground .chosen {
+  stroke-width: 11;
+}
+.ground .path {
+  stroke-width: 10;
+  opacity: 0.85;
+}
+.ground .w0 {
+  stroke: #3b3a37;
+  stroke-dasharray: 4 18;
+}
+.ground .w-1 {
+  stroke: var(--brick);
+}
+
+/* The wall */
+.wall {
+  position: relative;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1.5rem 0.5rem;
+  color: #fff;
+  background: var(--blue);
+}
+.what {
+  position: relative;
+  padding: 1.6rem 1.5rem 3.2rem;
+  color: #fff;
+  background: var(--blue);
+}
+/* The band that is painted round doors in Nubia: triangles by hand, none like the next. */
+.what::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 236 34'%3E%3Cpath d='M0 34V29L14 9L29 30L43 11L59 29L73 7L88 30L103 10L119 29L133 9L148 30L162 10L177 28L191 7L206 29L221 10L236 29V34z' fill='%23eaf0ee'/%3E%3Cpath d='M8 34l6-9 7 9zM52 34l7-10 6 10zM81 34l6-10 8 10zM142 34l7-9 6 9zM200 34l7-10 6 10zM88 34l6-10 8 10zM150 34l7-9 6 9zM197 34l7-10 6 10z' fill='%23a93a22'/%3E%3C/svg%3E")
+    0 0 / 236px 34px;
+}
+h1 {
+  font-size: 3.1rem;
+  line-height: 1;
+}
+.wall > section {
+  display: grid;
+  gap: 0.9rem;
+  padding: 2.2rem 1.5rem 0.6rem;
+  max-width: 40rem;
+}
+.wall > section:last-child {
+  padding-block-end: 3rem;
+}
+.wall > .play {
+  padding-block-start: 1.2rem;
+}
+
+.status {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.35;
+  min-height: 2.7em;
+  text-wrap: pretty;
+}
+.count {
+  color: var(--soft);
+  min-height: 1.55em;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+.wall button {
+  min-height: 2.75rem;
+  padding: 0.3rem 1.1rem;
+  font-weight: 600;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  color: var(--deep);
+  background: var(--lime);
+  cursor: pointer;
+}
+.wall button.main {
+  color: #fff;
+  background: var(--blue);
+}
+.wall button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.wall button.tongue {
+  color: #fff;
+  background: none;
+  border-color: rgb(255 255 255 / 0.55);
+}
+.wall header :focus-visible {
+  outline-color: #fff;
+}
+@media (hover: hover) {
+  .wall button:hover:not(:disabled) {
+    background: #dce7f1;
+  }
+  .wall button.main:hover {
+    background: var(--deep);
+  }
+  .wall button.tongue:hover {
+    background: var(--deep);
+  }
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-block-start: 1.2rem;
+  border-block-start: 2px solid var(--edge);
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+fieldset label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--blue);
+}
+input[type="range"] {
+  width: 100%;
+  height: 2.2rem;
+  margin: 0;
+  direction: ltr;
+  accent-color: var(--blue);
+}
+ol {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1.3rem;
+}
+
+.review:not(:empty) {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-start: 0.6rem;
+}
+svg.tide {
+  width: 100%;
+  direction: ltr;
+  overflow: visible;
+}
+.tide .half {
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.tide .line {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.tide .dot {
+  fill: var(--brick);
+}
+.moment {
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a phone: the name, the board, what to do, and then the rest of the wall. */
+@media (max-width: 61.99rem) {
+  #siga {
+    display: flex;
+    flex-direction: column;
+  }
+  .wall {
+    display: contents;
+  }
+  header {
+    order: -2;
+  }
+  .ground {
+    order: -1;
+  }
+  .play {
+    order: 1;
+  }
+  .what,
+  .wall > section:not(.play) {
+    order: 2;
+  }
+  .what {
+    margin-block-start: 1.6rem;
+  }
+}
+@media (min-width: 62rem) {
+  header {
+    align-items: start;
+    padding-block: 1.6rem 0;
+  }
+  .what {
+    padding-block-start: 0.6rem;
+  }
+  .status {
+    min-height: 1.35em;
+  }
+  #siga {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29rem;
+  }
+  .ground {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  h1 {
+    font-size: 5.6rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The chapters */
+svg.rise {
+  width: 100%;
+  direction: ltr;
+  font-size: 14px;
+  fill: var(--soft);
+}
+.rise .level {
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.rise .who {
+  fill: var(--ink);
+}
+.rise .climb {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.rise .spread {
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.rise circle {
+  fill: var(--blue);
+  stroke: var(--wall);
+  stroke-width: 2;
+}
+.wishes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+.wishes figure {
+  display: grid;
+  gap: 0.4rem;
+}
+.wishes svg {
+  background: var(--sand);
+  padding: 6%;
+  border-radius: 6px;
+}
+.wishes circle {
+  fill: var(--deep);
+}
+.wishes .none {
+  fill: #a98a55;
+}
+figcaption {
+  font-size: 1rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.lane {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+.lane img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+ul {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1.3rem;
+}
+.credits {
+  font-size: 1rem;
+  color: var(--soft);
+}
+.credits a {
+  display: inline-block;
+  margin-inline-end: 1.2rem;
+  min-height: 1.8rem;
+}
