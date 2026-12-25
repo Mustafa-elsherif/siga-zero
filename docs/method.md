@@ -57,13 +57,34 @@ The idea is that of AlphaZero, cut down to what two processor cores can do in an
 2. Learn from the last twenty rounds: 500 steps of 512 boards, each turned or mirrored by chance. The shares are taught by where the search looked, and only on the moves that were thought about for long. The likely winner is taught by who won.
 3. Write the network down and begin again.
 
+Steps of learning were of size 0.02 at first, and a fifth of that for the last few rounds. There were 53 rounds, 31,800 games and three million boards, in 3.6 hours.
+
 The engine that plays is written by hand in C++, and gets through about 17,000 boards a second on one core. A test holds it against torch on the same boards, to within a thousandth. The page runs the same C++ compiled to WebAssembly.
 
 When few stones are left, the player on the page asks the tables instead of the network. If the board itself is in the tables, only moves that keep the best result are considered, and the search is left to find how to get there before the quiet moves run out.
 
 ## How good is it?
 
-RESULTS
+Networks of six ages played each other and three players that never learn, 50 games to a pair, half with each side, 100 looks for each move. Strength is an Elo rating fitted to all the results together, with random play at nought. The second number is one standard error.
+
+| Games played against itself | Strength | Endings kept at a glance | Endings kept with 100 looks |
+|---:|---:|---:|---:|
+| 0 | 60 ± 47 | 51% | 64% |
+| 1,200 | 708 ± 74 | 66% | 95.7% |
+| 3,000 | 801 ± 75 | 76% | 97.4% |
+| 7,200 | 886 ± 75 | 85% | 98% |
+| 15,000 | 1,059 ± 78 | 88% | 98.6% |
+| 31,800 | 1,195 ± 82 | 91% | 98.7% |
+
+| Players that never learn | Strength | The last network against it: won, even, lost |
+|---|---:|---:|
+| Plays at random | 0 | 50, 0, 0 |
+| Looks four moves ahead and counts stones | 745 | 42, 3, 5 |
+| Tries 800 games by chance for each move | 773 | 43, 4, 3 |
+
+**The endings** are an exam that it never studied for. Boards of four to seven stones are drawn at random, and only those are asked on which some moves give away part of what could be had. A move is right if it keeps the best that is possible. Moves by chance are right on 49% of them. At a glance means the network's first choice, with no looking ahead at all.
+
+**What it does.** For the very first stone it first came to like the four corners, where a stone can never be caught between two others: they had 36% of its choice after 7,200 games. Later it changed its mind, and now 64% goes to the eight eyes beside the corners. In the last ten rounds of learning, whoever laid second won 64% of the games, whoever laid first 25%, and 11% were even. That is how this player plays against itself, and not a proof about siga.
 
 ## The ground
 
