@@ -8,7 +8,7 @@ You need a C++20 compiler, [uv](https://docs.astral.sh/uv/) and Node 22.18 or ne
 
 ```sh
 uv sync                                                      # Python, torch and the compiler for the browser
-g++ -std=c++20 -O3 -march=native -ffast-math core/play.cpp -o build/play -pthread
+mkdir -p build && g++ -std=c++20 -O3 -march=native -ffast-math core/play.cpp -o build/play -pthread
 cd web && npm ci && npm run dev
 ```
 

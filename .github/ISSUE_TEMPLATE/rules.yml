@@ -1,0 +1,24 @@
+name: How siga is played where I am
+description: Rules differ from place to place. Tell us yours.
+title: "Rules: "
+labels: [rules]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Where
+      description: The village, town or region, and what the game is called there.
+    validations:
+      required: true
+  - type: textarea
+    id: differences
+    attributes:
+      label: What is different
+      description: How the first stones are laid, who begins, what happens to a player who cannot move, how the game ends, how many holes.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: How you know
+      description: You play it, someone told you, or a book.
