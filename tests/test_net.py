@@ -50,7 +50,9 @@ def allowed(mine: int, theirs: int, chain: int) -> set[int]:
             if not (0 <= rr < 5 and 0 <= cc < 5) or at(mine | theirs, rr, cc):
                 continue
             rest = mine & ~(1 << i)
-            takes = any(at(theirs, rr + y, cc + x) and (rr + y, cc + x) != (2, 2) and at(rest, rr + 2 * y, cc + 2 * x) for y, x in [(-1, 0), (0, 1), (1, 0), (0, -1)])
+            takes = any(
+                at(theirs, rr + y, cc + x) and (rr + y, cc + x) != (2, 2) and at(rest, rr + 2 * y, cc + 2 * x) for y, x in [(-1, 0), (0, 1), (1, 0), (0, -1)]
+            )
             if chain < 0 or takes:
                 out.add(25 + 4 * i + w)
     return out | ({125} if chain >= 0 else set())

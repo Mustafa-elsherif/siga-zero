@@ -61,7 +61,8 @@ template <class F>
 void share(int many, F&& f) {
   std::atomic<int> next{0};
   std::vector<std::thread> all;
-  for (unsigned k = 0; k < std::max(1u, std::thread::hardware_concurrency()); k++)
+  const char* asked = std::getenv("THREADS");
+  for (int k = 0, n = asked ? std::atoi(asked) : static_cast<int>(std::thread::hardware_concurrency()); k < std::max(1, n); k++)
     all.emplace_back([&] {
       for (int g; (g = next++) < many;) f(g);
     });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import torch
@@ -20,11 +21,14 @@ class Layer(nn.Module):
         self.even = nn.BatchNorm2d(b)
 
     def forward(self, x: Tensor) -> Tensor:
-        return self.even(self.conv(x))
+        out: Tensor = self.even(self.conv(x))
+        return out
 
     def flat(self) -> list[Tensor]:
-        by = self.even.weight / (self.even.running_var + self.even.eps).sqrt()
-        return [(self.conv.weight * by[:, None, None, None]).permute(2, 3, 1, 0), self.even.bias - self.even.running_mean * by]
+        mean, spread = self.even.running_mean, self.even.running_var
+        assert mean is not None and spread is not None
+        by = self.even.weight / torch.sqrt(spread + self.even.eps)
+        return [(self.conv.weight * by[:, None, None, None]).permute(2, 3, 1, 0), self.even.bias - mean * by]
 
 
 class Net(nn.Module):
@@ -35,10 +39,13 @@ class Net(nn.Module):
         self.cell, self.stop = nn.Linear(WIDE, 5), nn.Linear(WIDE, 1)
         self.thin, self.think, self.value = nn.Linear(WIDE, HEAD), nn.Linear(25 * HEAD, THINK), nn.Linear(THINK, 1)
 
+    def pairs(self) -> list[tuple[Layer, Layer]]:
+        return [cast(tuple[Layer, Layer], tuple(cast(nn.ModuleList, pair))) for pair in self.body]
+
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
         """Boards of (n, PLANES, 5, 5) to (n, MOVES) before they are made into shares, and (n,) from -1 to 1."""
         a = torch.relu(self.first(x))
-        for one, two in self.body:
+        for one, two in self.pairs():
             a = torch.relu(a + two(torch.relu(one(a))))
         a = a.flatten(2).transpose(1, 2)
         five = self.cell(a)
@@ -49,9 +56,8 @@ class Net(nn.Module):
     def numbers(self) -> np.ndarray:
         """In the order in which core/net.hpp reads them."""
         out: list[Tensor] = self.first.flat()
-        for pair in self.body:
-            for layer in pair:
-                out += layer.flat()
+        for one, two in self.pairs():
+            out += one.flat() + two.flat()
         for full in (self.cell, self.stop, self.thin, self.think, self.value):
             out += [full.weight.T, full.bias]
         return np.concatenate([t.detach().numpy().ravel() for t in out]).astype("<f4")

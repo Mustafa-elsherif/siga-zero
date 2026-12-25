@@ -1,6 +1,6 @@
 """Give the page a network: the same numbers in half the room.
 
-    python train/ship.py runs/first/060.net 060
+python train/ship.py runs/first/060.net 060
 """
 
 import sys
