@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use the solved endings or the player, please cite them as below.
+title: "Siga: a learned player and exact endings for the Egyptian board game"
+type: software
+authors:
+  - family-names: ElSherif
+    given-names: Mustafa
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
+repository-code: https://github.com/Mustafa-elsherif/siga-zero
+url: https://mustafa-elsherif.github.io/siga-zero/
+keywords: [siga, seega, board games, reinforcement learning, self-play, retrograde analysis, Egypt]
