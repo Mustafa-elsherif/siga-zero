@@ -7,11 +7,11 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   workers: 1,
   reporter: ci ? [["github"], ["list"]] : "list",
-  use: { baseURL: "http://localhost:4190", trace: "retain-on-failure", navigationTimeout: 30_000 },
+  use: { baseURL: "http://localhost:4185", trace: "retain-on-failure", navigationTimeout: 30_000 },
   projects: [
     { name: "computer", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "phone", use: { ...devices["Pixel 7"], channel: "chrome" } },
     ...(ci ? [{ name: "iphone", use: { ...devices["iPhone 15"] } }] : []),
   ],
-  webServer: { command: "npm run preview", url: "http://localhost:4190", reuseExistingServer: !ci },
+  webServer: { command: "npm run preview", url: "http://localhost:4185", reuseExistingServer: !ci },
 });
