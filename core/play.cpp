@@ -1,6 +1,8 @@
 // play self NET GAMES LOOKS SEED FILE    games against oneself, written down for learning
 // play match A B GAMES LOOKS SEED        A against B, each opening played from both sides
+//                                        with `:ends` after a network, it also knows the endings of tables/6.bin
 // play judge NET BOARDS OUT               what the network says of each board
+// play exam NET TABLES STONES LOOKS MANY how often it keeps what the tables say can be had
 // play speed NET                         how many boards a second
 //
 // A and B are networks, or one of the players that learned nothing: `chance`, `greedyD` (looks D moves ahead and counts
@@ -215,7 +217,9 @@ struct Rollout : Player {
 struct Learned : Player {
   Search s;
   int looks;
-  Learned(const Net& n, int l, std::uint64_t seed) : s(n, seed), looks(l) {}
+  Learned(const Net& n, int l, std::uint64_t seed, const Tables* t) : s(n, seed), looks(l) {
+    if (t) s.trust(t, 6, QUIET - 20);
+  }
   int move(const Board& b) override {
     s.set(b);
     s.think(looks);
@@ -223,11 +227,11 @@ struct Learned : Player {
   }
 };
 
-std::unique_ptr<Player> seat(const std::string& who, const Net* net, int looks, std::uint64_t seed) {
+std::unique_ptr<Player> seat(const std::string& who, const Net* net, int looks, std::uint64_t seed, const Tables* t) {
   if (who == "chance") return std::make_unique<Chance>(seed);
   if (who.starts_with("greedy")) return std::make_unique<Greedy>(std::atoi(who.c_str() + 6), seed);
   if (who.starts_with("rollout")) return std::make_unique<Rollout>(std::atoi(who.c_str() + 7), seed);
-  return std::make_unique<Learned>(*net, looks, seed);
+  return std::make_unique<Learned>(*net, looks, seed, t);
 }
 bool plain(const std::string& who) { return who == "chance" || who.starts_with("greedy") || who.starts_with("rollout"); }
 
@@ -235,9 +239,17 @@ int match(char** a) {
   const std::string A = a[0], B = a[1];
   const int games = std::atoi(a[2]), looks = std::atoi(a[3]);
   const std::uint64_t seed = std::strtoull(a[4], nullptr, 10);
-  std::unique_ptr<Net> na, nb;
-  if (!plain(A)) na = std::make_unique<Net>(Net::read(A.c_str()));
-  if (!plain(B)) nb = std::make_unique<Net>(Net::read(B.c_str()));
+  Tables tables;
+  std::unique_ptr<Net> nets[2];
+  const Tables* ends[2] = {};
+  for (int k = 0; k < 2; k++) {
+    const std::string& who = k ? B : A;
+    if (plain(who)) continue;
+    const bool knows = who.ends_with(":ends");
+    if (knows && !tables.has(2, 2) && !tables.read("tables/6.bin", 6)) return std::fputs("tables/6.bin is not there\n", stderr), 1;
+    ends[k] = knows ? &tables : nullptr;
+    nets[k] = std::make_unique<Net>(Net::read(who.substr(0, who.size() - (knows ? 5 : 0)).c_str()));
+  }
   std::mutex one;
   int won = 0, even = 0, lost = 0;
   share(games, [&](int g) {
@@ -249,7 +261,7 @@ int match(char** a) {
       const int n = b.moves(m);
       b.play(m[luck() % static_cast<unsigned>(n)]);
     }
-    auto pa = seat(A, na.get(), looks, luck()), pb = seat(B, nb.get(), looks, luck());
+    auto pa = seat(A, nets[0].get(), looks, luck(), ends[0]), pb = seat(B, nets[1].get(), looks, luck(), ends[1]);
     const int side = g % 2;
     while (!b.over()) b.play((b.who == side ? pa : pb)->move(b));
     const int r = b.who == side ? b.result() : -b.result();
@@ -273,6 +285,46 @@ int judge(char** a) {
     std::fwrite(p, 4, MOVES + 1, out);
   }
   std::fclose(in), std::fclose(out);
+  return 0;
+}
+
+// How a network does against the truth: boards of few stones by chance, where what is done can matter. Of what perfect play
+// would still have, how often is it kept? With LOOKS 1 the network answers at a glance.
+int exam(char** a) {
+  const Net net = Net::read(a[0]);
+  Tables t;
+  const int stones = std::atoi(a[2]), looks = std::atoi(a[3]), many = std::atoi(a[4]);
+  if (!t.read(a[1], stones)) return 1;
+  std::mutex one;
+  int asked[Tables::MOST + 1] = {}, kept[Tables::MOST + 1] = {}, guess[Tables::MOST + 1] = {};
+  share(many, [&](int g) {
+    std::mt19937_64 luck(static_cast<std::uint64_t>(g) + 77);
+    while (true) {
+      const int all = 4 + g % (stones - 3), mine = 2 + static_cast<int>(luck() % static_cast<unsigned>(all - 3));
+      Board b;
+      b.laid = 2 * EACH;
+      while (std::popcount(b.mine) < mine) b.mine |= 1u << luck() % CELLS;
+      while (std::popcount(b.theirs) < all - mine) b.theirs |= 1u << luck() % CELLS & ~b.mine;
+      if (b.stuck()) continue;
+      Search s(net);
+      s.trust(&t, 0, 0);
+      std::array<std::uint8_t, MOVES> m;
+      const int n = b.moves(m);
+      int low = 1, high = -1;
+      for (int k = 0; k < n; k++) low = std::min(low, s.promised(b, m[static_cast<std::size_t>(k)])), high = std::max(high, s.promised(b, m[static_cast<std::size_t>(k)]));
+      if (low == high) continue;  // whatever is done comes to the same
+      s.set(b);
+      s.think(looks);
+      const auto c = s.choices();
+      const bool good = s.promised(b, c.front().move) == high;
+      int right = 0;
+      for (int k = 0; k < n; k++) right += s.promised(b, m[static_cast<std::size_t>(k)]) == high;
+      std::lock_guard lock(one);
+      asked[all]++, kept[all] += good, guess[all] += static_cast<int>(luck() % static_cast<unsigned>(n)) < right;
+      break;
+    }
+  });
+  for (int k = 4; k <= stones; k++) std::printf("{\"stones\": %d, \"looks\": %d, \"asked\": %d, \"kept\": %.4f, \"by_chance\": %.4f}\n", k, looks, asked[k], static_cast<double>(kept[k]) / asked[k], static_cast<double>(guess[k]) / asked[k]);
   return 0;
 }
 
@@ -302,7 +354,8 @@ int main(int n, char** a) {
   if (what == "match" && n == 7) return match(a + 2);
   if (what == "speed" && n == 3) return speed(a + 2);
   if (what == "judge" && n == 5) return judge(a + 2);
+  if (what == "exam" && n == 7) return exam(a + 2);
   if (what == "size") return std::printf("%zu\n", Net::size()), 0;
-  std::fputs("play self NET GAMES LOOKS SEED FILE | match A B GAMES LOOKS SEED | judge NET BOARDS OUT | speed NET | size\n", stderr);
+  std::fputs("play self NET GAMES LOOKS SEED FILE | match A B GAMES LOOKS SEED | judge NET BOARDS OUT | exam NET TABLES STONES LOOKS MANY | speed NET | size\n", stderr);
   return 2;
 }
