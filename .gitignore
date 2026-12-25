@@ -1,0 +1,13 @@
+build/
+runs/
+node_modules/
+dist/
+__pycache__/
+.venv/
+*.games
+tables/*.bin
+test-results/
+playwright-report/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
