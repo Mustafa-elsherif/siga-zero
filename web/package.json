@@ -18,14 +18,14 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "oxlint": "^1.99.0",
+    "oxlint": "^1.100.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource-variable/mada": "^5.3.1",
-    "@fontsource/lalezar": "^5.3.1"
+    "@fontsource-variable/mada": "^6.0.0",
+    "@fontsource/lalezar": "^6.0.1"
   }
 }
